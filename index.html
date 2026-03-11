@@ -54,9 +54,20 @@
 
   <h2>What the extension does locally</h2>
   <p>
-    The extension reads the ChatGPT page DOM to count conversation turns and removes old
-    DOM nodes when your configured limit is reached. This processing happens entirely
-    inside your browser. Nothing is sent anywhere.
+    The extension intercepts ChatGPT's conversation API responses inside your browser and
+    truncates them to keep only your most recent message pairs before the page renders them.
+    Trimmed responses are cached in two layers — an in-memory cache (cleared on page refresh)
+    and your browser's <code>sessionStorage</code> (cleared when you close the tab) — so
+    subsequent visits to the same conversation are instant. After serving a cached response,
+    the extension performs a background freshness check against the live API; if the
+    conversation has changed (e.g. from another device), the stale cache entry is automatically
+    invalidated. Nothing is sent anywhere beyond the normal ChatGPT requests your browser
+    already makes.
+  </p>
+  <p>
+    The extension also observes the ChatGPT DOM to detect new messages added during the
+    current session and hides or removes old ones when your configured limit is exceeded.
+    All processing happens entirely inside your browser.
   </p>
 
   <h2>Settings storage</h2>
@@ -74,7 +85,7 @@
   </p>
   <ul style="margin: 0 0 14px 24px; color: #333;">
     <li><strong>storage</strong> — to save your settings locally and across devices</li>
-    <li><strong>host permission for chatgpt.com</strong> — to observe and modify the ChatGPT DOM</li>
+    <li><strong>host permission for chatgpt.com</strong> — to intercept API responses and observe the ChatGPT DOM</li>
   </ul>
   <p>No other permissions are requested or used.</p>
 
